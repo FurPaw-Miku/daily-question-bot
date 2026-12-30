@@ -46,8 +46,8 @@ def add_wait_parameter(webhook_url):
     ))
 
 
-def send_to_discord(content):
-    """通过 Webhook 发布消息，并取得 Discord 消息 ID。"""
+def send_to_discord(embed):
+    """通过 Webhook 发布 Discord Embed，并取得消息 ID。"""
     webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
 
     if not webhook_url:
@@ -58,7 +58,7 @@ def send_to_discord(content):
     url = add_wait_parameter(webhook_url)
 
     payload = {
-        "content": content
+        "embeds": [embed]
     }
 
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -80,7 +80,8 @@ def send_to_discord(content):
 
 
 def create_message(post):
-    """制作每日一问的 Discord 消息。"""
+    """制作粉色风格的每日一问 Embed。"""
+
     post_date = datetime.strptime(
         post["post_date"], "%Y-%m-%d"
     )
@@ -91,15 +92,32 @@ def create_message(post):
     is_backfill = post_date.date() < today
 
     if is_backfill:
-        heading = f"🌸 **每日一问｜补发：{formatted_date}**"
+        title = "🌸 每日一问｜补发"
     else:
-        heading = f"🌸 **每日一问｜{formatted_date}**"
+        title = "🌸 每日一问"
 
-    return (
-        f"{heading}\n\n"
-        f"> {post['question']}\n\n"
-        "💬 欢迎分享你的想法！"
-    )
+    embed = {
+        "title": title,
+        "description": f"## {post['question']}",
+        "color": 0xFFBFD0,
+        "fields": [
+            {
+                "name": "📅 日期",
+                "value": formatted_date,
+                "inline": True
+            },
+            {
+                "name": "🌷 分类",
+                "value": post["category"],
+                "inline": True
+            }
+        ],
+        "footer": {
+            "text": "♡ 狐狐陪你度过每一天"
+        }
+    }
+
+    return embed
 
 
 def main():
